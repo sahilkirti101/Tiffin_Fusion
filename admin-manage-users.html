@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Users</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 50;
+        }
+        .sidebar-hidden {
+            transform: translateX(-100%);
+        }
+        .card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .btn-anim {
+            transition: all 0.3s ease;
+        }
+        .btn-anim:hover {
+            transform: scale(1.05);
+        }
+        .overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        @media (min-width: 768px) {
+            .sidebar {
+                position: relative;
+                transform: translateX(0);
+            }
+            .hamburger {
+                display: none;
+            }
+            .overlay {
+                display: none;
+            }
+            .sidebar-close {
+                display: none;
+            }
+        }
+        @media (max-width: 767px) {
+            .main-content {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="relative flex min-h-screen">
+        <div class="sidebar bg-gradient-to-b from-red-800 to-red-900 text-white w-64 p-6 flex flex-col shadow-2xl md:shadow-none" id="sidebar">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold animate__animated animate__fadeIn">Admin Panel</h2>
+                <button class="sidebar-close md:hidden text-white" type="button">✕</button>
+            </div>
+            <nav class="space-y-3">
+                <a href="adminindex.html" class="block py-3 px-4 rounded-lg bg-red-700 hover:bg-red-600 transition-all duration-300 transform hover:scale-105 animate__animated animate__fadeIn animate__delay-1s">Dashboard</a>
+                <a href="admin-manage-orders.html" class="block py-3 px-4 rounded-lg bg-red-700 hover:bg-red-600 transition-all duration-300 transform hover:scale-105 animate__animated animate__fadeIn animate__delay-2s">Manage Orders</a>
+                <a href="admin-manage-users.html" class="block py-3 px-4 rounded-lg bg-red-600 hover:bg-red-500 transition-all duration-300 transform hover:scale-105 animate__animated animate__fadeIn animate__delay-3s">Manage Users</a>
+                <a href="admin-meal-plan.html" class="block py-3 px-4 rounded-lg bg-red-700 hover:bg-red-600 transition-all duration-300 transform hover:scale-105 animate__animated animate__fadeIn animate__delay-4s">Meal Plans</a>
+                <a href="admin-meal-items.html" class="block py-3 px-4 rounded-lg bg-red-700 hover:bg-red-600 transition-all duration-300 transform hover:scale-105 animate__animated animate__fadeIn animate__delay-5s">Meal Items</a>
+                <a href="#" class="block py-3 px-4 rounded-lg bg-red-700 hover:bg-red-600 transition-all duration-300 transform hover:scale-105 animate__animated animate__fadeIn animate__delay-6s">Logout</a>
+            </nav>
+        </div>
+
+        <div class="overlay fixed inset-0 bg-black bg-opacity-50 hidden" id="overlay"></div>
+
+        <div class="main-content flex-1 p-6 md:p-10">
+            <button class="hamburger md:hidden mb-4 p-2 bg-red-600 text-white rounded-lg" type="button">☰</button>
+            <h1 class="text-3xl font-bold mb-8 text-gray-800 animate__animated animate__fadeInDown">Manage Users</h1>
+
+            <div class="card bg-white rounded-xl shadow-lg p-6 mb-8 animate__animated animate__fadeInUp">
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <input type="text" id="userSearch" placeholder="Search by name or email" class="p-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-transparent w-full md:w-1/2">
+                    <span class="text-sm text-gray-500" id="userCount">0 users</span>
+                </div>
+            </div>
+
+            <div class="card bg-white rounded-xl shadow-lg p-6 mb-8 animate__animated animate__fadeInUp animate__delay-1s">
+                <h3 class="text-xl font-semibold mb-6 text-gray-700">Registered Users</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-red-600 text-white">
+                            <tr>
+                                <th class="py-3 px-4 text-left rounded-tl-lg">Name</th>
+                                <th class="py-3 px-4 text-left">Email</th>
+                                <th class="py-3 px-4 text-left">Role</th>
+                                <th class="py-3 px-4 text-left">Orders</th>
+                                <th class="py-3 px-4 text-left rounded-tr-lg">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card bg-white rounded-xl shadow-lg p-6 animate__animated animate__fadeInUp animate__delay-2s">
+                <h3 class="text-xl font-semibold mb-6 text-gray-700">Add / Edit User</h3>
+                <form id="userForm" class="grid gap-4 md:grid-cols-2">
+                    <input type="hidden" id="userId">
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-600 mb-1" for="userName">User Name</label>
+                        <input type="text" id="userName" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-transparent" placeholder="Jane Doe" required>
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-600 mb-1" for="userEmail">Email</label>
+                        <input type="email" id="userEmail" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-transparent" placeholder="jane@example.com" required>
+                    </div>
+                    <div class="md:col-span-1">
+                        <label class="block text-sm font-medium text-gray-600 mb-1" for="userRole">Role</label>
+                        <select id="userRole" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                            <option value="User">User</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-4 items-center md:col-span-2 justify-end">
+                        <button type="reset" class="btn-anim bg-gray-200 text-gray-700 p-3 rounded-lg">Reset</button>
+                        <button type="submit" class="btn-anim bg-red-600 text-white p-3 rounded-lg hover:bg-red-700">Save User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/adminDataStore.js" defer></script>
+    <script src="scripts/adminLayout.js" defer></script>
+    <script src="scripts/admin-users.js" defer></script>
+</body>
+</html>
